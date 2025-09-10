@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Vice City Retro Layout with Scrollbar</title>
+
+    <!-- Optional: swap to a retro/pixel font. Keeps graceful fallback to system fonts. -->
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Theme variables (easy to tweak) ---------- */
+        :root{
+            --bg:#0b0b0f;                 /* page background */
+            --panel:#0b2b10;              /* dark green inner panel */
+            --neon-pink:#ff5da2;
+            --neon-magenta:#ff29a8;
+            --neon-blue:#3f8cff;
+            --pastel-lilac:#efeaff;
+            --accent-orange:#ff9b3a;
+            --glass-bg: rgba(255,255,255,0.03);
+            --card-pink: #ffb3b0;
+            --card-blue: #4d88ff;
+            --stroke: rgba(255,255,255,0.12);
+            --radius-lg: 28px;
+            --radius: 12px;
+            --gutter: 22px;
+        }
+
+        /* ---------- Basic reset ---------- */
+        *{box-sizing:border-box;margin:0;padding:0}
+        html,body{height:100%}
+        body{
+            background: #2afadf;
+            color: #fff;
+            font-family: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:24px;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+        }
+
+        /* ---------- Card stage ---------- */
+        .stage{
+            width: 980px;
+            max-width: 96vw;
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));
+            border-radius: 18px;
+            box-shadow:
+                    0 10px 30px rgba(0,0,0,0.6),
+                    0 0 40px rgba(63,140,255,0.04),
+                    inset 0 1px 0 rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Top neon strip and bottom strip like the image */
+        .stage .top-strip, .stage .bottom-strip{
+            height:40px;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-magenta));
+            box-shadow: 0 3px 18px rgba(255,40,160,0.12);
+        }
+        .stage .bottom-strip{
+            height:36px;
+            background: linear-gradient(90deg, #eae6ff, #f6f3ff);
+        }
+
+        /* Main content area with left green panel and black lower area */
+        .content-wrap{
+            display:flex;
+            flex-direction:column;
+            gap:18px;
+            padding:18px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.6));
+        }
+
+        /* Upper preview (green panel) with its own scrollable container */
+        .preview-shell{
+            background: linear-gradient(180deg, #06350d 0%, #0b5d1f 100%);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid rgba(255,255,255,0.04);
+            height: 260px;
+            display:flex;
+            align-items:flex-start;
+            justify-content:flex-start;
+            gap:20px;
+            position:relative;
+            overflow:auto; /* <-- scrolling happens here */
+            box-shadow: inset 0 6px 15px rgba(0,0,0,0.45);
+        }
+
+        /* Neon grid background to evoke 80s */
+        .preview-shell::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            background-image:
+                    linear-gradient(transparent 88%, rgba(255,255,255,0.01) 100%),
+                    linear-gradient(90deg, rgba(255,255,255,0.01) 88%, transparent 100%);
+            mix-blend-mode:overlay;
+            pointer-events:none;
+            border-radius: 8px;
+        }
+
+        /* Two boxes like your mock */
+        .card{
+            width: 280px;
+            height: 210px;
+            border-radius: 6px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+            flex: 0 0 auto;
+            position:relative;
+            margin-bottom: 6px;
+            transform-origin:center;
+            transition:transform .18s ease;
+        }
+        .card:hover{ transform: translateY(-6px) scale(1.01) }
+
+        .card.pink{ background: var(--card-pink); border: 6px solid rgba(255,255,255,0.03) }
+        .card.blue{ background: var(--card-blue); border: 6px solid rgba(255,255,255,0.03) }
+
+        /* small round orange disc from the screenshot */
+        .dot{
+            position:absolute;
+            right: 20px;
+            top: 26px;
+            width: 18px;
+            height: 18px;
+            background: var(--accent-orange);
+            border-radius:50%;
+            box-shadow: 0 6px 18px rgba(255,155,58,0.16), 0 0 12px rgba(255,155,58,0.15);
+            z-index:10;
+            flex: 0 0 auto;
+        }
+
+        /* Lower black bubble area with the welcome text */
+        .bubble-wrap{
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.6));
+            border-radius: 34px;
+            padding: 28px 30px;
+            border: 1px solid rgba(255,255,255,0.06);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:14px;
+            position:relative;
+            margin-top: 6px;
+        }
+
+        .bubble{
+            max-width: 760px;
+            width:100%;
+            height:88px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.04);
+            box-shadow: 0 12px 36px rgba(11,10,15,0.5), 0 0 35px rgba(79,144,255,0.03);
+            padding: 10px 20px;
+            color: #f6f7fb;
+            font-size:14px;
+            text-align:center;
+        }
+
+        .bubble h1{
+            font-family: "Press Start 2P", "Rubik", sans-serif;
+            letter-spacing: 0.6px;
+            color: #fff;
+            font-weight:400;
+            font-size:16px;
+            line-height:1.35;
+            margin:0;
+            text-shadow: 0 2px 10px rgba(63,140,255,0.18);
+        }
+
+        /* ---------- Custom scrollbar styling ---------- */
+        /* WebKit browsers (Chrome, Edge, Safari) */
+        .preview-shell::-webkit-scrollbar{
+            width: 14px;
+            height: 14px;
+        }
+        .preview-shell::-webkit-scrollbar-track{
+            background: linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.4));
+            border-left: 1px solid rgba(255,255,255,0.02);
+            border-radius: 12px;
+        }
+        .preview-shell::-webkit-scrollbar-thumb{
+            border-radius: 10px;
+            border: 3px solid transparent; /* leaves padding */
+            background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(63,140,255,0.18));
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02), 0 6px 16px rgba(63,140,255,0.12);
+            backdrop-filter: blur(4px);
+        }
+        .preview-shell::-webkit-scrollbar-thumb:hover{
+            transform: scale(1.02);
+        }
+
+        /* Firefox */
+        .preview-shell{
+            scrollbar-width: thin;
+            scrollbar-color: rgba(63,140,255,0.25) rgba(10,10,10,0.15);
+        }
+
+        /* Decorative neon accent on left/top */
+        .logo-strip{
+            position:absolute;
+            left: 26px;
+            top: 12px;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            z-index:6;
+        }
+        .logo-dot{
+            width:10px;height:10px;border-radius:50%;
+            background: linear-gradient(180deg,var(--neon-blue),var(--neon-pink));
+            box-shadow: 0 6px 18px rgba(255,40,160,0.12);
+        }
+        .logo-text{
+            font-family: "Press Start 2P", sans-serif;
+            font-size:11px;
+            color: #ffd6ff;
+            opacity:0.95;
+            text-shadow: 0 2px 16px rgba(255,80,150,0.08);
+        }
+
+        /* small responsive adjustments */
+        @media (max-width:860px){
+            .stage{ width: 94vw }
+            .card{ width: 220px; height:170px }
+            .preview-shell{ height:210px }
+            .bubble{ height:72px }
+        }
+    </style>
+</head>
+<body>
+
+<div class="stage" role="region" aria-label="retro preview card">
+    <div class="top-strip" aria-hidden="true"></div>
+
+    <div class="content-wrap">
+
+        <div class="preview-shell" tabindex="0">
+            <!-- decorative logo -->
+            <div class="logo-strip" aria-hidden="true">
+                <div class="logo-dot"></div>
+                <div class="logo-text">SIGMA</div>
+            </div>
+
+            <!-- left pink card -->
+            <div class="card pink" role="img" aria-label="pink panel">
+                <!-- optional inner content -->
+            </div>
+
+            <!-- right blue card -->
+            <div class="card blue" role="img" aria-label="blue panel">
+                <!-- optional inner content -->
+            </div>
+
+            <!-- little orange circular element like the screenshot -->
+            <div class="dot" aria-hidden="true"></div>
+
+            <!-- Duplicate boxes so the container can scroll horizontally/vertically to show scrollbar -->
+            <!-- This simulates overflow so you can see the scrollbar effect; remove if not needed -->
+            <div class="card" style="width:340px; height:210px; margin-left:18px; border-radius:6px; background:linear-gradient(180deg,#8ad1a0,#59b272); flex:0 0 auto;"></div>
+            <div class="card" style="width:320px; height:210px; margin-left:18px; border-radius:6px; background:linear-gradient(180deg,#ffc8a6,#ffb37a); flex:0 0 auto;"></div>
+
+        </div>
+
+        <div class="bubble-wrap" aria-hidden="false">
+            <div class="bubble">
+                <h1>Welcome to this Sigma Web Development Express</h1>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bottom-strip" aria-hidden="true"></div>
+</div>
+
+</body>
+</html>
